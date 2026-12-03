@@ -376,7 +376,9 @@ export class Engine {
     void nReplay
 
     const maxTokens = (data.max_tokens ?? data.max_completion_tokens ?? 8192) as number
-    const temperature = (data.temperature ?? 0.4) as number
+    // the upstream rejects temperature 0 with a misleading invalid_argument,
+    // so clamp it to the smallest positive value — near-deterministic, as the caller intended
+    const temperature = Math.max((data.temperature ?? 0.4) as number, 0.001)
     const stop = Array.isArray(data.stop) ? (data.stop as string[]) : data.stop ? [String(data.stop)] : []
     const devAttempts = uncensored
       ? 1 + (s.maxRetries ?? 3) + Math.max(0, toolVariants.length - 1)
